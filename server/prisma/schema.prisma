@@ -1,0 +1,634 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  BOOKED
+  LOST
+  ARCHIVED
+}
+
+enum AppointmentStatus {
+  TENTATIVE
+  CONFIRMED
+  BLOCKED
+  CANCELLED
+  DONE
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum ContractStatus {
+  DRAFT
+  SENT
+  SIGNED
+  LOCKED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum AutomationTaskKind {
+  FOLLOW_UP
+  REMINDER
+  REACTIVATION
+}
+
+enum AutomationTaskStatus {
+  PENDING
+  DONE
+  CANCELLED
+}
+
+enum GalleryOrderStatus {
+  OPEN
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  displayName String?
+  role      UserRole @default(ADMIN)
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id               Int      @id @default(autoincrement())
+  slug             String   @unique
+  title            String
+  category         String   // Main category for legacy support
+  year             String
+  coverImage       String
+  isCoverVisible   Boolean  @default(true)
+  homeOrder        Int      @default(0)
+  description      String
+  aspect           String   @default("portrait")
+  order            Int      @default(0)
+  status           String   @default("published") // 'published' | 'draft'
+  
+  images           Photo[]
+  tags             Tag[]    @relation("ProjectTags")
+  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Photo {
+  id              Int      @id @default(autoincrement())
+  url             String
+  isHomeVisible   Boolean  @default(true)
+  order           Int      @default(0)
+  homeOrder       Int      @default(0)
+  
+  projectId       Int
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  tags            Tag[]    @relation("PhotoTags")
+  
+  createdAt       DateTime @default(now())
+}
+
+model MuralPhoto {
+  id        Int      @id @default(autoincrement())
+  url       String
+  visible   Boolean  @default(true)
+  order     Int      @default(0)
+  
+  tags      Tag[]    @relation("MuralPhotoTags")
+  
+  createdAt DateTime @default(now())
+}
+
+model Tag {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  archivedAt  DateTime?
+  
+  projects    Project[]    @relation("ProjectTags")
+  photos      Photo[]      @relation("PhotoTags")
+  muralPhotos MuralPhoto[] @relation("MuralPhotoTags")
+  
+  createdAt   DateTime     @default(now())
+
+  @@index([archivedAt])
+}
+
+model Backstage {
+  id          Int      @id @default(autoincrement())
+  url         String
+  type        String   @default("image") // 'image' | 'video'
+  order       Int      @default(0)
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([archivedAt])
+}
+
+model SiteSettings {
+  id            Int      @id @default(1)
+  
+  // Info / About
+  bioTitle      String   @default("Sobre")
+  bioText       String   @db.Text
+  bioImage      String?
+  
+  // Contact
+  email         String?
+  whatsapp      String?
+  instagram     String?
+  formLink      String?
+  
+  // Home Config
+  heroProjectIds Int[]   @default([]) // Order determines hero order
+  heroItems      Json?
+  
+  updatedAt     DateTime @updatedAt
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  phone     String?
+  notes     String?  @db.Text
+  archivedAt DateTime?
+
+  leads        Lead[]
+  appointments Appointment[]
+  quotes       Quote[]
+  contracts    Contract[]
+  galleries    ClientGallery[]
+  orders       GalleryOrder[]
+  events       ActivityEvent[]
+  tasks        AutomationTask[]
+  documents    DocumentRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([archivedAt])
+}
+
+model Lead {
+  id      Int        @id @default(autoincrement())
+  name    String
+  email   String?
+  phone   String?
+  source  String?
+  status  LeadStatus @default(NEW)
+  message String?    @db.Text
+  data    Json?
+
+  clientId Int?
+  client   Client?     @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  appointments Appointment[]
+  quotes       Quote[]
+  contracts    Contract[]
+  galleries    ClientGallery[]
+  events       ActivityEvent[]
+  tasks        AutomationTask[]
+  documents    DocumentRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Appointment {
+  id       Int               @id @default(autoincrement())
+  title    String
+  startAt  DateTime
+  endAt    DateTime?
+  location String?
+  status   AppointmentStatus @default(TENTATIVE)
+  notes    String?           @db.Text
+  googleCalendarId String?
+  googleCalendarEventId String?
+  googleCalendarSyncedAt DateTime?
+  googleCalendarSyncStatus String?
+  googleCalendarLastError String? @db.Text
+
+  leadId Int?
+  lead   Lead? @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId Int?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([googleCalendarSyncStatus])
+}
+
+model GoogleCalendarConnection {
+  id                    Int      @id @default(1)
+  calendarId            String   @default("primary")
+  accessTokenEncrypted  String?  @db.Text
+  refreshTokenEncrypted String?  @db.Text
+  scope                 String?
+  tokenType             String?
+  expiryDate            DateTime?
+  connectedAt           DateTime?
+  disconnectedAt        DateTime?
+  lastReadAt            DateTime?
+  lastWriteAt           DateTime?
+  lastError             String?  @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model GoogleCalendarSelection {
+  calendarId         String   @id
+  summary            String
+  accessRole         String
+  primary            Boolean  @default(false)
+  blockAvailability  Boolean  @default(false)
+  showInAdmin        Boolean  @default(false)
+  createEventsTarget Boolean  @default(false)
+  lastSeenAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([blockAvailability])
+  @@index([showInAdmin])
+  @@index([createEventsTarget])
+}
+
+model AvailabilityRule {
+  id          Int      @id @default(autoincrement())
+  weekday     Int
+  startTime   String
+  endTime     String
+  type        String
+  isRecurring Boolean  @default(true)
+  label       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([weekday])
+}
+
+model AvailabilityOverride {
+  id             Int      @id @default(autoincrement())
+  date           DateTime @db.Date
+  startTime      String
+  endTime        String
+  type           String
+  reason         String?
+  createdByAdmin Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([date])
+}
+
+model Quote {
+  id            Int        @id @default(autoincrement())
+  status        QuoteStatus @default(DRAFT)
+  currency      String     @default("BRL")
+  subtotalCents Int        @default(0)
+  discountCents Int        @default(0)
+  totalCents    Int        @default(0)
+  notes         String?    @db.Text
+  expiresAt     DateTime?
+  selectedPackageSnapshot Json?
+  commercialSnapshot Json?
+
+  leadId        Int?
+  lead          Lead?      @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId      Int?
+  client        Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  items         QuoteItem[]
+  contract      Contract?
+  documents     DocumentRecord[]
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model CommercialPackage {
+  id             Int      @id @default(autoincrement())
+  packageKey     String   @unique
+  name           String
+  serviceType    String
+  category       String
+  priceCents     Int
+  installments   String?
+  photosIncluded Int
+  duration       String
+  description    String   @db.Text
+  includes       Json
+  extras         Json
+  conditions     Json
+  recommendedFor String?
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model CommercialSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuoteItem {
+  id             Int      @id @default(autoincrement())
+  quoteId        Int
+  quote          Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  name           String
+  description    String?  @db.Text
+  kind           String?  // BASE | EXTRA | PACKAGE | PHOTO
+  quantity       Int      @default(1)
+  unitPriceCents Int      @default(0)
+  isOptional     Boolean  @default(false)
+  isSelected     Boolean  @default(true)
+
+  createdAt      DateTime @default(now())
+}
+
+model Contract {
+  id             Int           @id @default(autoincrement())
+  status         ContractStatus @default(DRAFT)
+  accessToken    String        @unique
+
+  quoteId        Int           @unique
+  quote          Quote         @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  clientId       Int?
+  client         Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  leadId         Int?
+  lead           Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  contentHtml    String        @db.Text
+  signedAt       DateTime?
+  signatureName  String?
+  signatureEmail String?
+  signatureIp    String?
+  validatedAt    DateTime?
+  lockedAt       DateTime?
+
+  payments       Payment[]
+  gallery        ClientGallery?
+  documents      DocumentRecord[]
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model ContractTemplate {
+  id        Int      @id @default(autoincrement())
+  type      String   @unique
+  name      String
+  content   String   @db.Text
+  version   Int      @default(1)
+  isActive  Boolean  @default(true)
+  updatedBy Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type, isActive])
+}
+
+model Payment {
+  id          Int          @id @default(autoincrement())
+  status      PaymentStatus @default(PENDING)
+  currency    String       @default("BRL")
+  amountCents Int
+  method      String?
+  externalRef String?
+  dueAt       DateTime?
+  paidAt      DateTime?
+
+  contractId  Int?
+  contract    Contract?    @relation(fields: [contractId], references: [id], onDelete: SetNull)
+
+  orderId     Int?
+  order       GalleryOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  documents   DocumentRecord[]
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model ClientGallery {
+  id             Int      @id @default(autoincrement())
+  title          String
+  accessToken    String   @unique
+  accessCode     String?  @unique
+  isUnlocked     Boolean  @default(false)
+  downloadEnabled Boolean @default(false)
+  unlockedAt     DateTime?
+  phase          String   @default("SELECTION")
+  status         String   @default("DRAFT")
+  includedPhotosCount Int @default(0)
+  extraPhotoPriceCents Int @default(4000)
+  promotionalText String? @db.Text
+  selectionSubmittedAt DateTime?
+  finalPublishedAt DateTime?
+  lastViewedAt   DateTime?
+  deliveredAt    DateTime?
+
+  clientId       Int
+  client         Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  leadId         Int?
+  lead           Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  contractId     Int?     @unique
+  contract       Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+
+  photos         GalleryPhoto[]
+  orders         GalleryOrder[]
+  documents      DocumentRecord[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model DocumentRecord {
+  id          Int      @id @default(autoincrement())
+  kind        String
+  status      String   @default("GENERATED")
+  title       String
+  fileName    String
+  storagePath String?
+  mimeType    String   @default("application/pdf")
+  sizeBytes   Int      @default(0)
+  checksum    String?
+  metadata    Json?
+
+  leadId      Int?
+  lead        Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId    Int?
+  client      Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  quoteId     Int?
+  quote       Quote?   @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+
+  contractId  Int?
+  contract    Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+
+  galleryId   Int?
+  gallery     ClientGallery? @relation(fields: [galleryId], references: [id], onDelete: SetNull)
+
+  paymentId   Int?
+  payment     Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([kind, createdAt])
+  @@index([status])
+  @@index([leadId])
+  @@index([clientId])
+  @@index([quoteId])
+  @@index([contractId])
+  @@index([galleryId])
+  @@index([paymentId])
+}
+
+model GalleryPhoto {
+  id        Int      @id @default(autoincrement())
+  galleryId Int
+  gallery   ClientGallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int      @default(0)
+  favorite  Boolean  @default(false)
+  kind      String   @default("SELECTION")
+  originalName String?
+  downloadable Boolean @default(false)
+
+  orderItems GalleryOrderItem[]
+
+  createdAt DateTime @default(now())
+}
+
+model GalleryOrder {
+  id            Int             @id @default(autoincrement())
+  status        GalleryOrderStatus @default(OPEN)
+  currency      String          @default("BRL")
+  subtotalCents Int             @default(0)
+  discountCents Int             @default(0)
+  totalCents    Int             @default(0)
+  observations  String?         @db.Text
+  submittedAt   DateTime?
+
+  clientId      Int
+  client        Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  galleryId     Int
+  gallery       ClientGallery   @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  items         GalleryOrderItem[]
+  payments      Payment[]
+
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model GalleryOrderItem {
+  id             Int          @id @default(autoincrement())
+  orderId        Int
+  order          GalleryOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  photoId        Int?
+  photo          GalleryPhoto? @relation(fields: [photoId], references: [id], onDelete: SetNull)
+
+  name           String
+  quantity       Int          @default(1)
+  unitPriceCents Int          @default(0)
+
+  createdAt      DateTime     @default(now())
+}
+
+model AutomationTask {
+  id        Int                 @id @default(autoincrement())
+  kind      AutomationTaskKind
+  status    AutomationTaskStatus @default(PENDING)
+  dueAt     DateTime
+  title     String
+  body      String?             @db.Text
+  metadata  Json?
+
+  leadId    Int?
+  lead      Lead?               @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId  Int?
+  client    Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+model AutomationRule {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique
+  name         String
+  trigger      String
+  action       String
+  description  String   @db.Text
+  enabled      Boolean  @default(true)
+  isSystem     Boolean  @default(true)
+  lastRunAt    DateTime?
+  lastStatus   String?
+  lastMessage  String?  @db.Text
+  runCount     Int      @default(0)
+  failureCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ActivityEvent {
+  id        Int      @id @default(autoincrement())
+  type      String
+  data      Json?
+
+  leadId    Int?
+  lead      Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId  Int?
+  client    Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}

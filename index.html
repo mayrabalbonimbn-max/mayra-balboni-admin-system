@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mayra Balboni | Fotógrafa em São Paulo</title>
+    <meta name="description" content="Ensaios fotográficos em São Paulo com direção sensível, processo profissional, contrato, agenda e galeria privada para seleção e entrega das fotos." />
+    <meta name="keywords" content="fotógrafa em São Paulo, ensaio fotográfico, retratos, fotografia de portfólio, ensaio feminino, ensaio externo, ensaio em estúdio, Mayra Balboni" />
+    <meta name="author" content="Mayra Balboni" />
+    <meta name="robots" content="index,follow" />
+    <meta name="googlebot" content="index,follow" />
+    <link rel="icon" href="/favicon.png?v=20260510" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20260510" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="https://www.mayrabalboni.com.br/" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mayra Balboni" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <meta property="og:title" content="Mayra Balboni | Fotógrafa em São Paulo" />
+    <meta property="og:description" content="Ensaios fotográficos em São Paulo com direção sensível, processo profissional, contrato, agenda e galeria privada para seleção e entrega das fotos." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.mayrabalboni.com.br/" />
+    <meta property="og:site_name" content="Mayra Balboni" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:image" content="https://www.mayrabalboni.com.br/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://www.mayrabalboni.com.br/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["LocalBusiness", "ProfessionalService"],
+      "name": "Mayra Balboni",
+      "@id": "https://www.mayrabalboni.com.br/#mayra-balboni",
+      "url": "https://www.mayrabalboni.com.br/",
+      "image": "https://www.mayrabalboni.com.br/og-image.jpg",
+      "description": "Ensaios fotográficos em São Paulo com direção sensível, processo profissional, contrato, agenda e galeria privada para seleção e entrega das fotos.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "São Paulo",
+        "addressRegion": "SP",
+        "addressCountry": "BR"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "São Paulo",
+        "addressRegion": "SP",
+        "addressCountry": "BR"
+      },
+      "serviceType": ["Ensaio fotográfico", "Retratos", "Fotografia de portfólio", "Ensaio em estúdio", "Ensaio externo"],
+      "sameAs": ["https://instagram.com/itsmayphotography"]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://www.mayrabalboni.com.br/#website",
+      "name": "Mayra Balboni Fotografia",
+      "url": "https://www.mayrabalboni.com.br/",
+      "inLanguage": "pt-BR",
+      "publisher": { "@id": "https://www.mayrabalboni.com.br/#mayra-balboni" }
+    }
+    </script>
+    <script>
+      (function () {
+        var host = window.location.hostname;
+        var path = window.location.pathname || "/";
+        var privateHosts = ["admin.mayrabalboni.com.br", "formulario.mayrabalboni.com.br", "contrato.mayrabalboni.com.br", "galeria.mayrabalboni.com.br", "portfolio.mayrabalboni.com.br"];
+        var privatePrefixes = ["/admin", "/api", "/contrato", "/galeria", "/cliente", "/documents", "/uploads", "/private", "/formulario", "/formulario-portfolio", "/ensaio-portfolio", "/contato/formulario"];
+        var privateSurface = privateHosts.indexOf(host) >= 0 || privatePrefixes.some(function (prefix) { return path === prefix || path.indexOf(prefix + "/") === 0; });
+        if (!privateSurface) return;
+        var robots = document.querySelector('meta[name="robots"]');
+        var googlebot = document.querySelector('meta[name="googlebot"]');
+        if (robots) robots.setAttribute("content", "noindex,nofollow,noarchive,noimageindex");
+        if (googlebot) googlebot.setAttribute("content", "noindex,nofollow,noarchive,noimageindex");
+      })();
+    </script>
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@itsmayphotography" />
+    <meta name="twitter:title" content="Mayra Balboni | Fotógrafa em São Paulo" />
+    <meta name="twitter:description" content="Ensaios fotográficos em São Paulo com direção sensível, processo profissional, contrato, agenda e galeria privada para seleção e entrega das fotos." />
+    <meta name="twitter:image" content="https://www.mayrabalboni.com.br/og-image.jpg" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

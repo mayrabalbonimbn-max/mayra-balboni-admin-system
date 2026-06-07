@@ -1,0 +1,66 @@
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules/
+**/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+dist.backup*/
+build/
+.vite/
+
+# Environment / secrets
+.env
+.env.*
+.env.local
+*.local
+server/.env
+server/.env.*
+
+# Uploads / private files / generated documents
+server/uploads/
+server/private_documents/
+server/private_uploads/
+server/private_deleted_quarantine/
+server/private_templates/
+server/storage/
+uploads/
+private/
+documents/
+generated_documents/
+
+# Temporary generated files
+tmp-*
+tmp-quote-*
+*.pdf
+
+# Backups
+backups/
+_references/
+database_backup.sql
+server/*.dump
+server/prisma-backup*.sql
+server/prisma-backup*.dump
+*.dump
+*.backup
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
